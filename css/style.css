@@ -841,3 +841,23 @@ h2 {
 .form-actions .button {
   margin-top: 0;
 }
+
+/* ---------------------------------------------------------------
+   10. THIS WEEK (the weekly session counter in the header)
+   --------------------------------------------------------------- */
+/* ".masthead .week-summary" is more specific than ".masthead p", so these
+   rules win over the subtitle's plain muted text. The accent-colored left
+   edge makes it read like a score box. */
+.masthead .week-summary {
+  display: inline-block;
+  margin-top: 1rem;
+  padding: 0.6rem 0.9rem;
+  background: var(--panel);
+  color: var(--ink);
+  font-family: var(--pixel);
+  font-size: 0.65rem;
+  line-height: 1.6;
+  border: 3px solid var(--edge);
+  border-left: 8px solid var(--accent);
+  border-radius: 4px;
+}

@@ -26,6 +26,10 @@
   // ---------------------------------------------------------------
   var items = BacklogStore.loadItems();
 
+  // Every successful log is recorded as a "session" (see sessions.js) so the
+  // header can show this week's totals. They're saved separately from the shelf.
+  var sessions = BacklogSessions.loadSessions();
+
   // "Decide for me" state.
   var search = null;      // the current search object from decide.js, or null
   var spinning = false;   // true during the animation, so spins can't overlap
@@ -50,6 +54,7 @@
   var errorList = document.getElementById("form-errors");
   var status = document.getElementById("status");
   var shelf = document.getElementById("shelf");
+  var weekSummary = document.getElementById("week-summary");
 
   // The Decide for me section.
   var decideForm = document.getElementById("decide-form");
@@ -262,6 +267,15 @@
       message.hidden = false;
       return;
     }
+
+    // Record the session. result.dealt is the minutes that really counted
+    // (less than what was typed if the bar hit zero first). Both the Log
+    // form and Quick log come through this function, so both are counted.
+    sessions = BacklogSessions.addSession(
+      sessions,
+      BacklogSessions.makeSession(item.id, result.dealt)
+    );
+    BacklogSessions.saveSessions(sessions);
 
     var oldHealthBar = result.defeated && !prefersReducedMotion()
       ? snapshotHealthBar(item)
@@ -626,6 +640,17 @@
   // Redraws the whole shelf from the items list. The simplest approach:
   // wipe it and rebuild. With a personal backlog (dozens of items) this
   // is instant, and it can never drift out of sync with the data.
+  // Fills the "This week" strip. summarizeWeek (sessions.js) does the
+  // counting; this only turns the numbers into a sentence.
+  function renderWeek() {
+    var week = BacklogSessions.summarizeWeek(sessions, new Date());
+    weekSummary.textContent =
+      week.count === 0
+        ? "This week: no sessions yet. Log some time to start."
+        : "This week: " + week.count + (week.count === 1 ? " session" : " sessions") +
+          ", " + formatMinutes(week.minutes) + " logged";
+  }
+
   // "notice" is optional. When given (like "Logged 20m on MGRR."), it
   // replaces the usual count in the status line. Calling render() with no
   // argument gives the normal message. In JavaScript a missing argument is
@@ -656,6 +681,8 @@
       parts.done.length === 0
         ? "Nothing yet. Defeat something on your shelf and it lands here."
         : parts.done.length + " cleared.";
+
+    renderWeek();   // keep the "This week" strip in step with the data
   }
 
   // Shows a list of messages in the error box, or hides it if there are none.
